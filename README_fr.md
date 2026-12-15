@@ -33,6 +33,10 @@ belairs-buvette/
 
 > Le wrapper Gradle (`gradlew` / `gradlew.bat`) est inclus — pas besoin d'installer Gradle séparément.
 
+## Stack technique
+
+- Le module Application utilise Spring Boot 4.2.0. Sa version est gérée dans `gradle/libs.versions.toml`.
+
 ## Démarrage
 
 ### Prérequis

@@ -568,9 +568,10 @@ Avant d’ajouter une dépendance :
 6. vérifier les tests ciblés ;
 7. exécuter le build complet si plusieurs modules sont concernés.
 
-`MockMvcTester`, `@SpringBootTest` et `@AutoConfigureMockMvc` ne sont disponibles
-que lorsque Spring Boot est ajouté au module Application. Ajouter Spring uniquement
-après avoir sélectionné et déclaré une version Spring Boot cohérente avec Java 21.
+`MockMvcTester`, `@SpringBootTest` et `@AutoConfigureMockMvc` sont disponibles dans
+le module Application, qui utilise Spring Boot 4.2.0 avec Java 21. Conserver la version
+centralisée dans `gradle/libs.versions.toml` et éviter d’ajouter des dépendances Spring
+dans Domain.
 
 ## 10. Validation avant finalisation
 

@@ -31,7 +31,11 @@ belairs-buvette/
 | Java | 21+ | [adoptium.net](https://adoptium.net/) |
 | Git | latest | [git-scm.com](https://git-scm.com/downloads) |
 
-> The Gradle wrapper (`gradlew` / `gradlew.bat`) is included — no need to install Gradle separately.
+> The Gradle wrapper (`gradlew` /note `gradlew.bat`) is included — no need to install Gradle separately.
+
+## Technology Stack
+
+- Spring Boot 4.2.0 is used by the Application module. Its version is managed in `gradle/libs.versions.toml`.
 
 ## Getting Started
 
