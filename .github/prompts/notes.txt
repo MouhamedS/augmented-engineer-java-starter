@@ -1,0 +1,5 @@
+TDD RED step prompt:
+. Ne pas utiliser des fixtures mais des mocks pour isoler le comportement testé.
+•Ne pas inventer les classes, ports ou signatures : examiner l’architecture existante; si le contrat nécessaire n’existe pas et ne peut pas être déduit, signaler le blocage plutôt que produire un test spéculatif.
+•Qualifier le résultat du test : distinguer une assertion qui échoue, une erreur de compilation et un problème de configuration. Ne déclarer RED que pour un échec lié au comportement attendu.
+•Réutiliser les fichiers avec discernement : ajouter le scénario au test existant seulement s’il couvre le même cas d’usage; sinon, créer un test dédié.
