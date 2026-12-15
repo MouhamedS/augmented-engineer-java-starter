@@ -6,12 +6,18 @@
 
 plugins {
     id("buildlogic.java-application-conventions")
+    alias(libs.plugins.spring.boot)
 }
 
 dependencies {
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.spring.boot.get()}"))
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation(project(":domain"))
     implementation(project(":infrastructure"))
+
+    testImplementation("org.springframework.boot:spring-boot-starter-test")
 }
 
 application {
+    mainClass.set("com.exalt.belair.buvette.BuvetteApplication")
 }
