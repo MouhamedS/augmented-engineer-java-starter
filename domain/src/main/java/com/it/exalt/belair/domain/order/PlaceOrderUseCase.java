@@ -1,5 +1,7 @@
 package com.it.exalt.belair.domain.order;
 
+import java.util.UUID;
+
 public class PlaceOrderUseCase {
 
     private final StockPort stockPort;
@@ -16,7 +18,7 @@ public class PlaceOrderUseCase {
         }
 
         Order order = new Order(
-                "",
+                UUID.randomUUID().toString(),
                 command.festivalGoerId(),
                 command.itemName(),
                 command.quantity(),
