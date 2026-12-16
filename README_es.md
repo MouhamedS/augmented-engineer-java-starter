@@ -36,6 +36,7 @@ belairs-buvette/
 ## Stack tecnológico
 
 - El módulo Application utiliza Spring Boot 4.2.0. Su versión se gestiona en `gradle/libs.versions.toml`.
+- La persistencia de pedidos utiliza PostgreSQL, Spring Data JPA, MapStruct y Liquibase.
 
 ## Cómo empezar
 
@@ -43,6 +44,7 @@ belairs-buvette/
 
 - Java 21+
 - Git
+- Docker Desktop u otro runtime compatible con Docker para ejecutar las pruebas de integración PostgreSQL
 
 ### Fork & Clone
 

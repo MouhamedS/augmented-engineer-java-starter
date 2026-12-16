@@ -397,8 +397,13 @@ infrastructure/src/main/java/com/it/exalt/belair/infrastructure/
 - Infrastructure adapters implement Domain ports.
 - Keep framework-specific annotations out of Domain layer.
 - Use mapping layers to convert between JPA entities and Domain objects.
+- Use PostgreSQL as the project's relational database, Spring Data JPA for relational persistence, and MapStruct to map between persistence entities and Domain objects.
+- Configure database connection details through environment variables; do not hardcode credentials or machine-specific connection settings.
 - External service clients should be isolated behind Port interfaces.
 - Database schema changes tracked via Flyway/Liquibase.
+- Run multi-step business operations that update persistent state in a single transaction when they must be atomic; failures must not leave partial updates.
+- Keep technical persistence identifiers separate from domain or business references when they have different meaning or lifecycle.
+- For Liquibase, keep ordered changesets in changelog files and use native Liquibase change types whenever available. Put SQL in dedicated files under the changelog `sql/` directory only for operations unsupported by the project's Liquibase version or edition, and reference them with `sqlFile`; do not embed raw SQL in changelog files.
 
 **Example:**
 ```java

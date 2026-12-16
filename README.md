@@ -36,6 +36,7 @@ belairs-buvette/
 ## Technology Stack
 
 - Spring Boot 4.2.0 is used by the Application module. Its version is managed in `gradle/libs.versions.toml`.
+- The order persistence uses PostgreSQL, Spring Data JPA, MapStruct, and Liquibase.
 
 ## Getting Started
 
@@ -43,6 +44,7 @@ belairs-buvette/
 
 - Java 21+
 - Git
+- Docker Desktop or another Docker-compatible runtime to run the PostgreSQL integration tests
 
 ### Fork & Clone
 
