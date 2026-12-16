@@ -71,7 +71,7 @@ class PlaceOrderUseCaseTest {
                 new OrderLine("Sandwich", 1, new TokenCost(0, 3))
         );
         assertThat(order.totalCost()).isEqualTo(new TokenCost(4, 3));
-        assertThat(order.status()).isEqualTo(OrderStatus.EN_ATTENTE);
+        assertThat(order.status()).isEqualTo(OrderStatus.PENDING);
         ArgumentCaptor<Order> savedOrder = ArgumentCaptor.forClass(Order.class);
         verify(stockPort).isAvailable("Mojito", 2);
         verify(stockPort).isAvailable("Sandwich", 1);

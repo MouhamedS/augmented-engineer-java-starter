@@ -1,6 +1,6 @@
 {
   "orderId": "ORDER-00000001",
-  "status": "EN_ATTENTE",
+  "status": "PENDING",
   "items": [
     {
       "itemName": "Mojito",

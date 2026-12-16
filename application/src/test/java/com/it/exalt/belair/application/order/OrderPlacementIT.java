@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -29,6 +30,9 @@ class OrderPlacementIT extends PostgreSqlApplicationTest {
 
     @Autowired
     private DataSource dataSource;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     private AssertDbConnection assertDbConnection;
 
@@ -58,7 +62,7 @@ class OrderPlacementIT extends PostgreSqlApplicationTest {
         assertThat(changes).hasNumberOfChanges(6)
                 .changeOfCreationOnTable("orders")
                 .column("status")
-                .hasValues(null, "EN_ATTENTE")
+                .hasValues(null, "PENDING")
                 .changeOfCreationOnTable("order_items")
                 .column("item_name")
                 .hasValues(null, "Mojito")
@@ -120,6 +124,72 @@ class OrderPlacementIT extends PostgreSqlApplicationTest {
 
         assertThat(response).hasStatus(HttpStatus.CONFLICT);
         assertThat(changes).hasNumberOfChanges(0);
+    }
+
+    @Test
+    @Sql("/sql/cancel-order-unacknowledged.sql")
+    void givenUnacknowledgedOrder_whenCancelling_thenPersistsCancellationAndTokenRefund() {
+        Changes changes = assertDbConnection.changes().build();
+        changes.setStartPointNow();
+
+        MvcTestResult response = mockMvcTester.delete()
+                .uri("/api/orders/ORDER-CANCEL-123")
+                .exchange();
+
+        changes.setEndPointNow();
+        assertThat(response).hasStatus(HttpStatus.NO_CONTENT);
+        assertThat(changes).hasNumberOfChanges(2);
+        String persistedOrderStatus = jdbcTemplate.queryForObject(
+                "SELECT status FROM orders WHERE order_reference = ?",
+                String.class,
+                "ORDER-CANCEL-123"
+        );
+        Integer refundedDrinkTokens = jdbcTemplate.queryForObject(
+                "SELECT drink_tokens FROM festival_goer_token_balances WHERE festival_goer_id = ?",
+                Integer.class,
+                "festival-goer-cancel-123"
+        );
+        Integer unchangedFoodTokens = jdbcTemplate.queryForObject(
+                "SELECT food_tokens FROM festival_goer_token_balances WHERE festival_goer_id = ?",
+                Integer.class,
+                "festival-goer-cancel-123"
+        );
+        assertThat(persistedOrderStatus).isEqualTo("CANCELLED");
+        assertThat(refundedDrinkTokens).isEqualTo(10);
+        assertThat(unchangedFoodTokens).isEqualTo(8);
+    }
+
+    @Test
+    @Sql("/sql/cancel-order-acknowledged.sql")
+    void givenAcknowledgedOrder_whenCancelling_thenLeavesOrderAndTokenBalanceUnchanged() {
+        Changes changes = assertDbConnection.changes().build();
+        changes.setStartPointNow();
+
+        MvcTestResult response = mockMvcTester.delete()
+                .uri("/api/orders/ORDER-CANCEL-123")
+                .exchange();
+
+        changes.setEndPointNow();
+        assertThat(response).hasStatus(HttpStatus.CONFLICT);
+        assertThat(changes).hasNumberOfChanges(0);
+        String unchangedOrderStatus = jdbcTemplate.queryForObject(
+                "SELECT status FROM orders WHERE order_reference = ?",
+                String.class,
+                "ORDER-CANCEL-123"
+        );
+        Integer unchangedDrinkTokens = jdbcTemplate.queryForObject(
+                "SELECT drink_tokens FROM festival_goer_token_balances WHERE festival_goer_id = ?",
+                Integer.class,
+                "festival-goer-cancel-123"
+        );
+        Integer unchangedFoodTokens = jdbcTemplate.queryForObject(
+                "SELECT food_tokens FROM festival_goer_token_balances WHERE festival_goer_id = ?",
+                Integer.class,
+                "festival-goer-cancel-123"
+        );
+        assertThat(unchangedOrderStatus).isEqualTo("ACKNOWLEDGED");
+        assertThat(unchangedDrinkTokens).isEqualTo(6);
+        assertThat(unchangedFoodTokens).isEqualTo(8);
     }
 
     private MvcTestResult placeOrder(String itemsJson) {

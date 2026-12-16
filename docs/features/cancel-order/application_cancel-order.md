@@ -3,6 +3,11 @@
 **Context**
 A festival goer needs to cancel an eligible order through the application API and receive confirmation of the outcome.
 
+**API Contract**
+- `DELETE /api/orders/{orderReference}` cancels an unacknowledged order and returns `204 No Content`.
+- The request returns `409 Conflict` if the order has been acknowledged or already canceled.
+- The request returns `404 Not Found` if no order has the supplied reference.
+
 **Acceptance Criteria**
 ```gherkin
 Feature: Cancel an order through the API

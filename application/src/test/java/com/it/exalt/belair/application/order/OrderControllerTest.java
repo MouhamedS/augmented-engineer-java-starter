@@ -1,8 +1,12 @@
 package com.it.exalt.belair.application.order;
 
 import com.exalt.belair.buvette.BuvetteApplication;
+import com.it.exalt.belair.domain.order.CancelOrderCommand;
+import com.it.exalt.belair.domain.order.CancelOrderUseCase;
 import com.it.exalt.belair.domain.order.InsufficientTokenBalanceException;
 import com.it.exalt.belair.domain.order.ItemOutOfStockException;
+import com.it.exalt.belair.domain.order.OrderCannotBeCancelledException;
+import com.it.exalt.belair.domain.order.OrderNotFoundException;
 import com.it.exalt.belair.domain.order.Order;
 import com.it.exalt.belair.domain.order.OrderItemCommand;
 import com.it.exalt.belair.domain.order.OrderLine;
@@ -51,6 +55,47 @@ class OrderControllerTest {
     @MockitoBean
     private PlaceOrderUseCase placeOrderUseCase;
 
+    @MockitoBean
+    private CancelOrderUseCase cancelOrderUseCase;
+
+    @Test
+    void givenUnacknowledgedOrder_whenDeletingOrder_thenReturnsNoContent() {
+        MvcTestResult response = mockMvcTester.delete()
+                .uri("/api/orders/ORDER-123")
+                .exchange();
+
+        assertThat(response).hasStatus(HttpStatus.NO_CONTENT);
+        verify(cancelOrderUseCase).execute(
+                new CancelOrderCommand(new OrderReference("ORDER-123"))
+        );
+    }
+
+    @Test
+    void givenAcknowledgedOrder_whenDeletingOrder_thenReturnsConflict() {
+        doThrow(new OrderCannotBeCancelledException(new OrderReference("ORDER-123")))
+                .when(cancelOrderUseCase)
+                .execute(any());
+
+        MvcTestResult response = mockMvcTester.delete()
+                .uri("/api/orders/ORDER-123")
+                .exchange();
+
+        assertThat(response).hasStatus(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void givenUnknownOrder_whenDeletingOrder_thenReturnsNotFound() {
+        doThrow(new OrderNotFoundException(new OrderReference("ORDER-404")))
+                .when(cancelOrderUseCase)
+                .execute(any());
+
+        MvcTestResult response = mockMvcTester.delete()
+                .uri("/api/orders/ORDER-404")
+                .exchange();
+
+        assertThat(response).hasStatus(HttpStatus.NOT_FOUND);
+    }
+
     @Test
     void givenAvailableItems_whenPostingOrder_thenReturnsOneOrderContainingAllItems() {
         Order order = new Order(
@@ -61,7 +106,7 @@ class OrderControllerTest {
                         new OrderLine("Sandwich", 1, new TokenCost(0, 3))
                 ),
                 new TokenCost(4, 3),
-                OrderStatus.EN_ATTENTE
+                OrderStatus.PENDING
         );
         when(placeOrderUseCase.execute(any(PlaceOrderCommand.class))).thenReturn(order);
 
@@ -73,7 +118,7 @@ class OrderControllerTest {
 
         assertThat(response).hasStatus(HttpStatus.CREATED);
         assertThat(response).bodyJson().extractingPath("$.orderId").isEqualTo("ORDER-123");
-        assertThat(response).bodyJson().extractingPath("$.status").isEqualTo("EN_ATTENTE");
+        assertThat(response).bodyJson().extractingPath("$.status").isEqualTo("PENDING");
         assertThat(response).bodyJson().extractingPath("$.items[0].itemName").isEqualTo("Mojito");
         assertThat(response).bodyJson().extractingPath("$.items[0].quantity").isEqualTo(2);
         assertThat(response).bodyJson().extractingPath("$.items[1].itemName").isEqualTo("Sandwich");
@@ -122,7 +167,7 @@ class OrderControllerTest {
                 "festival-goer-123",
                 List.of(new OrderLine("Mojito", 1, new TokenCost(2, 0))),
                 new TokenCost(2, 0),
-                OrderStatus.EN_ATTENTE
+                OrderStatus.PENDING
         );
         when(placeOrderUseCase.execute(any(PlaceOrderCommand.class))).thenReturn(order);
 

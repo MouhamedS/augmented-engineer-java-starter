@@ -11,6 +11,9 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -36,7 +39,7 @@ class CancelOrderUseCaseTest {
                 festivalGoerId,
                 List.of(new OrderLine("Mojito", 1, totalCost)),
                 totalCost,
-                OrderStatus.EN_ATTENTE
+                OrderStatus.PENDING
         );
         when(orderPort.findByReference(orderReference)).thenReturn(Optional.of(order));
         CancelOrderCommand command = new CancelOrderCommand(orderReference);
@@ -51,8 +54,41 @@ class CancelOrderUseCaseTest {
                 festivalGoerId,
                 order.items(),
                 totalCost,
-                OrderStatus.ANNULEE
+                OrderStatus.CANCELLED
         ));
         verify(tokenBalancePort).refund(festivalGoerId, totalCost);
+    }
+
+    @Test
+    void givenAcknowledgedOrder_whenCancelling_thenRejectsWithoutSavingOrRefunding() {
+        OrderReference orderReference = new OrderReference("ORDER-123");
+        Order order = new Order(
+                orderReference,
+                "festival-goer-123",
+                List.of(new OrderLine("Mojito", 1, new TokenCost(2, 0))),
+                new TokenCost(2, 0),
+                OrderStatus.ACKNOWLEDGED
+        );
+        when(orderPort.findByReference(orderReference)).thenReturn(Optional.of(order));
+
+        assertThatThrownBy(() -> cancelOrderUseCase.execute(new CancelOrderCommand(orderReference)))
+                .isInstanceOf(OrderCannotBeCancelledException.class);
+
+        verify(orderPort).findByReference(orderReference);
+        verify(orderPort, never()).save(any(Order.class));
+        verify(tokenBalancePort, never()).refund(any(), any());
+    }
+
+    @Test
+    void givenUnknownOrder_whenCancelling_thenReportsOrderNotFound() {
+        OrderReference orderReference = new OrderReference("ORDER-404");
+        when(orderPort.findByReference(orderReference)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> cancelOrderUseCase.execute(new CancelOrderCommand(orderReference)))
+                .isInstanceOf(OrderNotFoundException.class);
+
+        verify(orderPort).findByReference(orderReference);
+        verify(orderPort, never()).save(any(Order.class));
+        verify(tokenBalancePort, never()).refund(any(), any());
     }
 }
