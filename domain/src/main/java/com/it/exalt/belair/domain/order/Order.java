@@ -1,10 +1,16 @@
 package com.it.exalt.belair.domain.order;
 
+import java.util.List;
+
 public record Order(
-        String id,
+        OrderReference reference,
         String festivalGoerId,
-        String itemName,
-        int quantity,
+        List<OrderLine> items,
+        TokenCost totalCost,
         OrderStatus status
 ) {
+
+    public Order {
+        items = List.copyOf(items);
+    }
 }
