@@ -1,11 +1,19 @@
 package com.it.exalt.belair.application.order;
 
 import com.exalt.belair.buvette.BuvetteApplication;
+import com.it.exalt.belair.domain.order.InsufficientTokenBalanceException;
 import com.it.exalt.belair.domain.order.ItemOutOfStockException;
 import com.it.exalt.belair.domain.order.Order;
+import com.it.exalt.belair.domain.order.OrderItemCommand;
+import com.it.exalt.belair.domain.order.OrderLine;
+import com.it.exalt.belair.domain.order.OrderReference;
 import com.it.exalt.belair.domain.order.OrderStatus;
 import com.it.exalt.belair.domain.order.PlaceOrderCommand;
 import com.it.exalt.belair.domain.order.PlaceOrderUseCase;
+import com.it.exalt.belair.domain.order.TokenCost;
+
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,8 +38,10 @@ class OrderControllerTest {
     private static final String CREATE_ORDER_REQUEST = """
             {
               "festivalGoerId": "festival-goer-123",
-              "itemName": "Mojito",
-              "quantity": 1
+              "items": [
+                {"itemName": "Mojito", "quantity": 2},
+                {"itemName": "Sandwich", "quantity": 1}
+              ]
             }
             """;
 
@@ -42,12 +52,15 @@ class OrderControllerTest {
     private PlaceOrderUseCase placeOrderUseCase;
 
     @Test
-    void givenAvailableItem_whenPostingOrder_thenReturnsCreatedOrderAndIdentifier() {
+    void givenAvailableItems_whenPostingOrder_thenReturnsOneOrderContainingAllItems() {
         Order order = new Order(
-                "order-123",
+                new OrderReference("ORDER-123"),
                 "festival-goer-123",
-                "Mojito",
-                1,
+                List.of(
+                        new OrderLine("Mojito", 2, new TokenCost(4, 0)),
+                        new OrderLine("Sandwich", 1, new TokenCost(0, 3))
+                ),
+                new TokenCost(4, 3),
                 OrderStatus.EN_ATTENTE
         );
         when(placeOrderUseCase.execute(any(PlaceOrderCommand.class))).thenReturn(order);
@@ -59,19 +72,76 @@ class OrderControllerTest {
                 .exchange();
 
         assertThat(response).hasStatus(HttpStatus.CREATED);
-        assertThat(response).bodyJson().extractingPath("$.orderId").isEqualTo("order-123");
+        assertThat(response).bodyJson().extractingPath("$.orderId").isEqualTo("ORDER-123");
         assertThat(response).bodyJson().extractingPath("$.status").isEqualTo("EN_ATTENTE");
+        assertThat(response).bodyJson().extractingPath("$.items[0].itemName").isEqualTo("Mojito");
+        assertThat(response).bodyJson().extractingPath("$.items[0].quantity").isEqualTo(2);
+        assertThat(response).bodyJson().extractingPath("$.items[1].itemName").isEqualTo("Sandwich");
+        assertThat(response).bodyJson().extractingPath("$.totalCost.drinkTokens").isEqualTo(4);
+        assertThat(response).bodyJson().extractingPath("$.totalCost.foodTokens").isEqualTo(3);
 
         ArgumentCaptor<PlaceOrderCommand> commandCaptor = ArgumentCaptor.forClass(PlaceOrderCommand.class);
         verify(placeOrderUseCase).execute(commandCaptor.capture());
         assertThat(commandCaptor.getValue()).isEqualTo(
-                new PlaceOrderCommand("festival-goer-123", "Mojito", 1)
+                new PlaceOrderCommand(
+                        "festival-goer-123",
+                        List.of(
+                                new OrderItemCommand("Mojito", 2),
+                                new OrderItemCommand("Sandwich", 1)
+                        )
+                )
         );
     }
 
     @Test
     void givenUnavailableItem_whenPostingOrder_thenReturnsConflict() {
         doThrow(new ItemOutOfStockException("Mojito"))
+                .when(placeOrderUseCase)
+                .execute(any(PlaceOrderCommand.class));
+
+        MvcTestResult response = mockMvcTester.post()
+                .uri("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CREATE_ORDER_REQUEST)
+                .exchange();
+
+        assertThat(response).hasStatus(HttpStatus.CONFLICT);
+    }
+
+    @Test
+    void givenLegacySingleItemRequest_whenPostingOrder_thenMapsItToOneOrderLine() {
+        String legacyRequest = """
+                {
+                  "festivalGoerId": "festival-goer-123",
+                  "itemName": "Mojito",
+                  "quantity": 1
+                }
+                """;
+        Order order = new Order(
+                new OrderReference("ORDER-123"),
+                "festival-goer-123",
+                List.of(new OrderLine("Mojito", 1, new TokenCost(2, 0))),
+                new TokenCost(2, 0),
+                OrderStatus.EN_ATTENTE
+        );
+        when(placeOrderUseCase.execute(any(PlaceOrderCommand.class))).thenReturn(order);
+
+        MvcTestResult response = mockMvcTester.post()
+                .uri("/api/orders")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(legacyRequest)
+                .exchange();
+
+        assertThat(response).hasStatus(HttpStatus.CREATED);
+        ArgumentCaptor<PlaceOrderCommand> commandCaptor = ArgumentCaptor.forClass(PlaceOrderCommand.class);
+        verify(placeOrderUseCase).execute(commandCaptor.capture());
+        assertThat(commandCaptor.getValue().items())
+                .containsExactly(new OrderItemCommand("Mojito", 1));
+    }
+
+    @Test
+    void givenInsufficientTokens_whenPostingOrder_thenReturnsConflict() {
+        doThrow(new InsufficientTokenBalanceException("festival-goer-123"))
                 .when(placeOrderUseCase)
                 .execute(any(PlaceOrderCommand.class));
 
