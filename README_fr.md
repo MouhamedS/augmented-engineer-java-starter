@@ -36,6 +36,7 @@ belairs-buvette/
 ## Stack technique
 
 - Le module Application utilise Spring Boot 4.2.0. Sa version est gérée dans `gradle/libs.versions.toml`.
+- La persistance des commandes utilise PostgreSQL, Spring Data JPA, MapStruct et Liquibase.
 
 ## Démarrage
 
@@ -43,6 +44,7 @@ belairs-buvette/
 
 - Java 21+
 - Git
+- Docker Desktop ou un runtime compatible Docker pour exécuter les tests d'intégration PostgreSQL
 
 ### Fork & Clone
 

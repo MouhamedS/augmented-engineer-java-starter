@@ -1,7 +1,8 @@
 ## Infrastructure Testing Guidelines
 
-- Use Testcontainers for all driven adapters that require a real database or external service.
-- Validate Flyway/Liquibase migrations against a clean database started by Testcontainers.
+- Use Testcontainers for all driven adapters that require a real database or external service. Verify persisted state on success and rollback/no partial updates on failure when the operation is transactional.
+- Validate Liquibase changelogs, including referenced SQL files, against a clean database started by Testcontainers.
+- Keep migration SQL outside changelog files and use native Liquibase change types for supported operations; see [Java Coding Guidelines](../coding/java-coding-guidelines.md#key-principles).
 - Unit tests use AssertJ and Mockito annotations when isolation is required.
 - Integration tests use AssertJ-DB for database creation and update assertions.
 - Integration tests share an `@InfrastructureIntegrationTest` meta-annotation when a common infrastructure context is needed.
