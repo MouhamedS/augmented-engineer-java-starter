@@ -52,4 +52,20 @@ public class OrderItemEntity {
     void setOrder(OrderEntity order) {
         this.order = order;
     }
+
+    public String getItemName() {
+        return itemName;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public int getDrinkTokenCost() {
+        return drinkTokenCost;
+    }
+
+    public int getFoodTokenCost() {
+        return foodTokenCost;
+    }
 }

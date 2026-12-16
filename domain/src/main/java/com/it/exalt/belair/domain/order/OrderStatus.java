@@ -1,5 +1,6 @@
 package com.it.exalt.belair.domain.order;
 
 public enum OrderStatus {
-    EN_ATTENTE
+    EN_ATTENTE,
+    ANNULEE
 }

@@ -61,4 +61,32 @@ public class OrderEntity {
         items.add(item);
         item.setOrder(this);
     }
+
+    public String getOrderReference() {
+        return orderReference;
+    }
+
+    public String getFestivalGoerId() {
+        return festivalGoerId;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public int getDrinkTokenCost() {
+        return drinkTokenCost;
+    }
+
+    public int getFoodTokenCost() {
+        return foodTokenCost;
+    }
+
+    public List<OrderItemEntity> getItems() {
+        return items;
+    }
+
+    public void updateStatus(String status) {
+        this.status = status;
+    }
 }
