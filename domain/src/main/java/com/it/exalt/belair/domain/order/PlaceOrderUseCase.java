@@ -49,6 +49,12 @@ public class PlaceOrderUseCase {
             throw new InsufficientTokenBalanceException(command.festivalGoerId());
         }
 
+        for (OrderItemCommand item : command.items()) {
+            if (!stockPort.deductIfAvailable(item.itemName(), item.quantity())) {
+                throw new ItemOutOfStockException(item.itemName());
+            }
+        }
+
         Order order = new Order(
                 orderReference,
                 command.festivalGoerId(),

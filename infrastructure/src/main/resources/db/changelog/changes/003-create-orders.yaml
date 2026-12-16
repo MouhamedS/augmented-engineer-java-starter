@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3-create-orders
+      author: belair
+      changes:
+        - createTable:
+            tableName: orders
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: order_reference
+                  type: TEXT
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: festival_goer_id
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: drink_token_cost
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: food_token_cost
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - sqlFile:
+            path: ../sql/003-add-order-cost-check-constraints.sql
+            relativeToChangelogFile: true
+            splitStatements: true

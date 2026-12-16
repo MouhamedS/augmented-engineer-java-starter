@@ -13,6 +13,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -48,6 +50,8 @@ class PlaceOrderUseCaseTest {
         PlaceOrderCommand command = new PlaceOrderCommand(festivalGoerId, items);
         when(stockPort.isAvailable("Mojito", 2)).thenReturn(true);
         when(stockPort.isAvailable("Sandwich", 1)).thenReturn(true);
+        when(stockPort.deductIfAvailable("Mojito", 2)).thenReturn(true);
+        when(stockPort.deductIfAvailable("Sandwich", 1)).thenReturn(true);
         when(itemCatalogPort.findAllByNames(List.of("Mojito", "Sandwich")))
                 .thenReturn(Map.of(
                         "Mojito", new CatalogItem("Mojito", new TokenCost(2, 0)),
@@ -71,6 +75,8 @@ class PlaceOrderUseCaseTest {
         ArgumentCaptor<Order> savedOrder = ArgumentCaptor.forClass(Order.class);
         verify(stockPort).isAvailable("Mojito", 2);
         verify(stockPort).isAvailable("Sandwich", 1);
+        verify(stockPort).deductIfAvailable("Mojito", 2);
+        verify(stockPort).deductIfAvailable("Sandwich", 1);
         verify(itemCatalogPort).findAllByNames(List.of("Mojito", "Sandwich"));
         verify(orderReferenceGeneratorPort).generate();
         verify(tokenBalancePort).debitIfSufficient(festivalGoerId, new TokenCost(4, 3));
@@ -93,6 +99,7 @@ class PlaceOrderUseCaseTest {
 
         verify(stockPort).isAvailable("Mojito", 1);
         verify(stockPort).isAvailable("Sandwich", 1);
+        verify(stockPort, never()).deductIfAvailable(anyString(), anyInt());
         verify(itemCatalogPort, never()).findAllByNames(any());
         verify(orderReferenceGeneratorPort, never()).generate();
         verify(tokenBalancePort, never()).debitIfSufficient(any(), any());
@@ -118,6 +125,29 @@ class PlaceOrderUseCaseTest {
         verify(itemCatalogPort).findAllByNames(List.of("Mojito"));
         verify(orderReferenceGeneratorPort).generate();
         verify(tokenBalancePort).debitIfSufficient(festivalGoerId, new TokenCost(2, 0));
+        verify(stockPort, never()).deductIfAvailable(anyString(), anyInt());
+        verify(orderPort, never()).save(any(Order.class));
+    }
+
+    @Test
+    void givenStockRunsOutDuringReservation_whenPlacingOrder_thenRejectsWithoutSavingOrder() {
+        String festivalGoerId = "festival-goer-123";
+        PlaceOrderCommand command = new PlaceOrderCommand(festivalGoerId, List.of(
+                new OrderItemCommand("Mojito", 1)
+        ));
+        when(stockPort.isAvailable("Mojito", 1)).thenReturn(true);
+        when(itemCatalogPort.findAllByNames(List.of("Mojito")))
+                .thenReturn(Map.of("Mojito", new CatalogItem("Mojito", new TokenCost(2, 0))));
+        when(orderReferenceGeneratorPort.generate()).thenReturn(new OrderReference("ORDER-123"));
+        when(tokenBalancePort.debitIfSufficient(festivalGoerId, new TokenCost(2, 0)))
+                .thenReturn(true);
+        when(stockPort.deductIfAvailable("Mojito", 1)).thenReturn(false);
+
+        assertThatThrownBy(() -> placeOrderUseCase.execute(command))
+                .isInstanceOf(ItemOutOfStockException.class);
+
+        verify(tokenBalancePort).debitIfSufficient(festivalGoerId, new TokenCost(2, 0));
+        verify(stockPort).deductIfAvailable("Mojito", 1);
         verify(orderPort, never()).save(any(Order.class));
     }
 }
