@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2-create-catalog-and-balances
+      author: belair
+      changes:
+        - createTable:
+            tableName: catalog_items
+            columns:
+              - column:
+                  name: item_name
+                  type: TEXT
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: drink_token_cost
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: food_token_cost
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: stock_quantity
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - createTable:
+            tableName: festival_goer_token_balances
+            columns:
+              - column:
+                  name: festival_goer_id
+                  type: TEXT
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: drink_tokens
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: food_tokens
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+        - sqlFile:
+            path: ../sql/002-add-catalog-and-balance-check-constraints.sql
+            relativeToChangelogFile: true
+            splitStatements: true

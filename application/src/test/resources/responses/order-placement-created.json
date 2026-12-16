@@ -1,0 +1,26 @@
+{
+  "orderId": "ORDER-00000001",
+  "status": "EN_ATTENTE",
+  "items": [
+    {
+      "itemName": "Mojito",
+      "quantity": 2,
+      "totalCost": {
+        "drinkTokens": 4,
+        "foodTokens": 0
+      }
+    },
+    {
+      "itemName": "Sandwich",
+      "quantity": 1,
+      "totalCost": {
+        "drinkTokens": 0,
+        "foodTokens": 3
+      }
+    }
+  ],
+  "totalCost": {
+    "drinkTokens": 4,
+    "foodTokens": 3
+  }
+}
