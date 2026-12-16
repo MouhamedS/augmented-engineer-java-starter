@@ -60,7 +60,7 @@ public class PlaceOrderUseCase {
                 command.festivalGoerId(),
                 orderLines,
                 totalCost,
-                OrderStatus.EN_ATTENTE
+                OrderStatus.PENDING
         );
         orderPort.save(order);
         return order;

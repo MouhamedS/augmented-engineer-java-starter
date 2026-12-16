@@ -11,13 +11,18 @@ public class CancelOrderUseCase {
     }
 
     public void execute(CancelOrderCommand command) {
-        Order order = orderPort.findByReference(command.orderReference()).orElseThrow();
+        Order order = orderPort.findByReference(command.orderReference())
+                .orElseThrow(() -> new OrderNotFoundException(command.orderReference()));
+        if (order.status() != OrderStatus.PENDING) {
+            throw new OrderCannotBeCancelledException(command.orderReference());
+        }
+
         Order cancelledOrder = new Order(
                 order.reference(),
                 order.festivalGoerId(),
                 order.items(),
                 order.totalCost(),
-                OrderStatus.ANNULEE
+                OrderStatus.CANCELLED
         );
 
         orderPort.save(cancelledOrder);
