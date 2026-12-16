@@ -46,7 +46,7 @@ belairs-buvette/
 
 ### Fork & Clone
 
-Fork this repository to your own Gitlab account (main branch only), then clone it:
+Fork this repository to your GitHub account, then clone it:
 
 ```bash
 git clone <YOUR_FORK_URL>
@@ -55,14 +55,15 @@ cd belairs-buvette
 
 Then open the folder in VS Code or any IDE of your choice.
 
-### Mirror to GitHub
+### Optional GitLab Remote
 
-To properly use advanced AI features with Copilot, mirror this repository to your GitHub account:
+GitHub is the primary remote (`origin`). If GitLab synchronization is needed, add it as a
+separate remote and push to it explicitly:
 
 ```bash
-git remote add github <the URL of your new GitHub repository>
-git branch -M main
-git push -u github main
+git remote add gitlab <YOUR_GITLAB_FORK_URL>
+git remote -v
+git push -u gitlab main
 ```
 
 ### Build

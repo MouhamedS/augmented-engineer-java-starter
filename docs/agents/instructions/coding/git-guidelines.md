@@ -461,7 +461,8 @@ Révoquer le secret si nécessaire puis supprimer son historique.
 
 ## 7. Remotes et dépôt distant
 
-Le projet peut être développé depuis GitLab puis mirroré vers GitHub comme décrit dans `README.md`.
+GitHub est le dépôt principal du projet. GitLab peut être configuré comme remote secondaire,
+mais ses branches ne doivent pas être considérées comme synchronisées automatiquement.
 
 ### 7.1 Remote principal
 
@@ -471,33 +472,35 @@ Identifier les remotes avant toute opération :
 git remote -v
 ```
 
-Ne pas supposer que `origin` désigne toujours GitLab ou GitHub.
+`origin` doit désigner le dépôt GitHub principal. Utiliser `gitlab` pour le remote GitLab
+lorsqu'il est configuré. Comparer les branches distantes avant de synchroniser les dépôts.
 
-### 7.2 Origin GitLab
+### 7.2 Origin GitHub
 
-Lorsque GitLab est le dépôt principal :
+Configurer le fork GitHub comme `origin` :
 
 ```bash
-git remote add origin <GITLAB_FORK_URL>
+git remote add origin <GITHUB_FORK_URL>
 git remote -v
 git switch main
 git pull --ff-only origin main
 ```
 
-Ne pas changer `origin` sans vérifier les liens de CI, les branches protégées
-et les références déjà utilisées.
+Les pulls et pushes ordinaires doivent cibler `origin`.
 
-### 7.3 Mirror GitHub
+### 7.3 Remote GitLab secondaire
 
-Lorsqu'un miroir GitHub doit être ajouté :
+Ajouter GitLab uniquement comme remote secondaire :
 
 ```bash
-git remote add github <GITHUB_REPOSITORY_URL>
+git remote add gitlab <GITLAB_FORK_URL>
 git remote -v
-git push -u github main
+git fetch gitlab
 ```
 
-Un push vers `github` ne remplace pas les mises à jour nécessaires vers `origin`.
+Ne pas pousser automatiquement vers GitLab. Avant toute synchronisation explicite, comparer les
+historiques et les différences de contenu; ne pas supposer qu'un push ou une fusion sur un remote
+est déjà présent sur l'autre.
 
 ### 7.4 Push des branches
 
