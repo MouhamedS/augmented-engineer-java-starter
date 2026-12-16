@@ -24,4 +24,18 @@ public interface FestivalGoerTokenBalanceJpaRepository
             @Param("drinkTokens") int drinkTokens,
             @Param("foodTokens") int foodTokens
     );
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Transactional
+    @Query("""
+            UPDATE FestivalGoerTokenBalanceEntity balance
+            SET balance.drinkTokens = balance.drinkTokens + :drinkTokens,
+                balance.foodTokens = balance.foodTokens + :foodTokens
+            WHERE balance.festivalGoerId = :festivalGoerId
+            """)
+    int refund(
+            @Param("festivalGoerId") String festivalGoerId,
+            @Param("drinkTokens") int drinkTokens,
+            @Param("foodTokens") int foodTokens
+    );
 }

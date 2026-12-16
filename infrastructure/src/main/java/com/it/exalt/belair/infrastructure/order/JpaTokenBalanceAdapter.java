@@ -20,4 +20,18 @@ public class JpaTokenBalanceAdapter implements TokenBalancePort {
                 cost.foodTokens()
         ) == 1;
     }
+
+    @Override
+    public void refund(String festivalGoerId, TokenCost cost) {
+        int updatedBalances = tokenBalanceJpaRepository.refund(
+                festivalGoerId,
+                cost.drinkTokens(),
+                cost.foodTokens()
+        );
+        if (updatedBalances != 1) {
+            throw new IllegalStateException(
+                    "Token balance not found for festival goer: " + festivalGoerId
+            );
+        }
+    }
 }
