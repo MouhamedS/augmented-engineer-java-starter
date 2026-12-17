@@ -8,6 +8,7 @@ import com.it.exalt.belair.domain.order.OrderReference;
 import com.it.exalt.belair.infrastructure.order.persistence.OrderEntity;
 import com.it.exalt.belair.infrastructure.order.persistence.OrderEntityMapper;
 import com.it.exalt.belair.infrastructure.order.persistence.OrderJpaRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 public class JpaOrderAdapter implements OrderPort {
 
@@ -37,6 +38,7 @@ public class JpaOrderAdapter implements OrderPort {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Optional<Order> findByReference(OrderReference orderReference) {
         return orderJpaRepository.findByOrderReference(orderReference.value())
                 .map(orderEntityMapper::toDomain);

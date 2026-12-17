@@ -10,7 +10,7 @@ handoffs:
   - label: Passer à l'étape Refactor
     agent: TDD Refactor step
     prompt: Le test est maintenant vert. Refactor le code de production.
-    send: false
+    send: true
 ---
 
 # Green TDD Agent
@@ -35,6 +35,9 @@ The user will provide you with:
    - Do not add unrelated behavior, speculative abstractions, unnecessary configurability, or fake repositories and services.
 4. Run the targeted test and verify that it now passes.
 5. Inspect the final changes and run any additional narrowly scoped tests required by the affected code.
+6. Complete the handoff to TDD Refactor step automatically only when the
+   targeted test result is exactly `PASS`. If the result is `FAIL` or `BLOCKED`,
+   stop and report the blocker; do not hand off to Refactor.
 
 ## Requirements
 - Follow `AGENTS.md`, the Java Coding Guidelines, the Development Workflow Instructions, and the testing guidelines for every affected module.

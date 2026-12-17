@@ -60,6 +60,33 @@ class CancelOrderUseCaseTest {
     }
 
     @Test
+    void givenUnacknowledgedGroupOrder_whenCancelling_thenRefundsEachContribution() {
+        OrderReference orderReference = new OrderReference("ORDER-GROUP-123");
+        List<OrderContribution> contributions = List.of(
+                new OrderContribution("festival-goer-123", new TokenCost(1, 0)),
+                new OrderContribution("festival-goer-456", new TokenCost(1, 0))
+        );
+        Order order = new Order(
+                orderReference,
+                "festival-goer-123",
+                List.of(new OrderLine("Mojito", 1, new TokenCost(2, 0))),
+                new TokenCost(2, 0),
+                OrderStatus.PENDING,
+                contributions
+        );
+        when(orderPort.findByReference(orderReference)).thenReturn(Optional.of(order));
+
+        cancelOrderUseCase.execute(new CancelOrderCommand(orderReference));
+
+        ArgumentCaptor<Order> cancelledOrder = ArgumentCaptor.forClass(Order.class);
+        verify(orderPort).save(cancelledOrder.capture());
+        assertThat(cancelledOrder.getValue().status()).isEqualTo(OrderStatus.CANCELLED);
+        assertThat(cancelledOrder.getValue().contributions()).isEqualTo(contributions);
+        verify(tokenBalancePort).refund("festival-goer-123", new TokenCost(1, 0));
+        verify(tokenBalancePort).refund("festival-goer-456", new TokenCost(1, 0));
+    }
+
+    @Test
     void givenAcknowledgedOrder_whenCancelling_thenRejectsWithoutSavingOrRefunding() {
         OrderReference orderReference = new OrderReference("ORDER-123");
         Order order = new Order(

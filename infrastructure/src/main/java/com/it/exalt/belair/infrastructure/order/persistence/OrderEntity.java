@@ -38,6 +38,9 @@ public class OrderEntity {
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<OrderItemEntity> items = new ArrayList<>();
 
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<OrderContributionEntity> contributions = new ArrayList<>();
+
     protected OrderEntity() {
     }
 
@@ -47,7 +50,8 @@ public class OrderEntity {
             String status,
             int drinkTokenCost,
             int foodTokenCost,
-            List<OrderItemEntity> items
+            List<OrderItemEntity> items,
+            List<OrderContributionEntity> contributions
     ) {
         this.orderReference = orderReference;
         this.festivalGoerId = festivalGoerId;
@@ -55,11 +59,17 @@ public class OrderEntity {
         this.drinkTokenCost = drinkTokenCost;
         this.foodTokenCost = foodTokenCost;
         items.forEach(this::addItem);
+        contributions.forEach(this::addContribution);
     }
 
     private void addItem(OrderItemEntity item) {
         items.add(item);
         item.setOrder(this);
+    }
+
+    private void addContribution(OrderContributionEntity contribution) {
+        contributions.add(contribution);
+        contribution.setOrder(this);
     }
 
     public String getOrderReference() {
@@ -84,6 +94,10 @@ public class OrderEntity {
 
     public List<OrderItemEntity> getItems() {
         return items;
+    }
+
+    public List<OrderContributionEntity> getContributions() {
+        return contributions;
     }
 
     public void updateStatus(String status) {

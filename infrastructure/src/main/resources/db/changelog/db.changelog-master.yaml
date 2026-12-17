@@ -11,3 +11,6 @@ databaseChangeLog:
   - include:
       file: changes/004-create-order-items.yaml
       relativeToChangelogFile: true
+  - include:
+      file: changes/005-create-order-contributions.yaml
+      relativeToChangelogFile: true
