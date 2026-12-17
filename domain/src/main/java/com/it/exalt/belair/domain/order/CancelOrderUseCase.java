@@ -22,10 +22,17 @@ public class CancelOrderUseCase {
                 order.festivalGoerId(),
                 order.items(),
                 order.totalCost(),
-                OrderStatus.CANCELLED
+                OrderStatus.CANCELLED,
+                order.contributions()
         );
 
         orderPort.save(cancelledOrder);
-        tokenBalancePort.refund(order.festivalGoerId(), order.totalCost());
+        if (order.contributions().isEmpty()) {
+            tokenBalancePort.refund(order.festivalGoerId(), order.totalCost());
+            return;
+        }
+        for (OrderContribution contribution : order.contributions()) {
+            tokenBalancePort.refund(contribution.festivalGoerId(), contribution.contributedTokens());
+        }
     }
 }

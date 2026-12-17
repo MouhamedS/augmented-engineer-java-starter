@@ -9,7 +9,7 @@ handoffs:
   - label: Passer à l'étape Green
     agent: TDD Green step
     prompt: Le test est maintenant écrit. Implémente le code de production minimal pour le faire passer au vert.
-    send: false
+    send: true
 ---
 
 # Red TDD Agent
@@ -31,6 +31,10 @@ The user will provide you with :
     - for the application module, follow the guidelines in `docs/agents/instructions/testing/application-testing.instructions.md`
     - for the infrastructure module, follow the guidelines in `docs/agents/instructions/testing/infrastructure-testing.instructions.md`
 4. Run the targeted test and inspect the failure to determine whether it is a behavioral RED failure, a compilation failure, or a test/build configuration problem.
+5. Complete the handoff to TDD Green step automatically only when the observed
+   result is exactly `RED` and the test is behaviorally failing.
+   If the result is `BLOCKED`, compilation failure, or test runner failure,
+   stop and report the blocker; do not hand off to Green.
 
 ## Requirements
 - You **MUST** follow the guidelines for the module you are currently working on.

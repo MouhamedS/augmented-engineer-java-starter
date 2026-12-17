@@ -5,6 +5,11 @@ description: This prompt is used to improve code quality after a TDD GREEN step 
 argument-hint: "Refactor this implementation without changing behavior: {scenario_description}"
 tools: ['execute/getTerminalOutput', 'execute/runInTerminal', 'read/problems', 'read/readFile', 'read/terminalSelection', 'read/terminalLastCommand', 'edit/createDirectory', 'edit/createFile', 'edit/editFiles', 'search', 'upstash/context7/*', 'todo']
 model: GPT-5 mini (copilot)
+handoffs:
+  - label: Résumer le cycle TDD
+    agent: TDD Cycle
+    prompt: Le cycle TDD est terminé. Résume les résultats Red, Green et Refactor vérifiés, puis arrête-toi sans démarrer un nouveau cycle.
+    send: true
 ---
 
 # Refactor TDD step
@@ -28,6 +33,9 @@ The user will provide you with:
 5. Make the smallest refactoring that provides the identified improvement. Do not add features, change behavior, weaken tests, or introduce speculative abstractions.
 6. Run the focused tests again and verify they remain green. Run additional affected-module tests if the refactoring crosses classes or responsibilities.
 7. Review the final diff to ensure it contains only behavior-preserving changes.
+8. Complete the handoff to TDD Cycle automatically only after the relevant tests
+   remain green and the refactor result has been recorded. If tests fail or the
+   work is blocked, stop and report the blocker; do not hand off to the cycle agent.
 
 ## Requirements
 - This is the REFACTOR phase: improve structure or readability without changing externally observable behavior.

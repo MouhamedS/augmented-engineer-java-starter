@@ -8,11 +8,32 @@ A group needs to submit one order with token contributions from multiple festiva
 Feature: Submit a group order through the API
   Scenario: 1 - Submit a group order with sufficient contributions
     Given each contribution is provided by a festival goer and the pooled tokens cover the order
-    When the group submits its order through the API
-    Then the application returns one successful group order
+    When the group submits its order through POST /api/group-orders
+    Then the application returns one created order
 
   Scenario: 2 - Report insufficient pooled tokens
     Given the pooled contributions do not cover the order cost
-    When the group submits its order through the API
+    When the group submits its order through POST /api/group-orders
     Then the application reports that the group order cannot be placed
 ```
+
+## API Contract
+
+The request contains the requested items and each festival goer's maximum token
+contribution. Contributions are allocated in request order; only the tokens
+needed to cover the order cost are deducted.
+
+```json
+{
+  "items": [
+    {"itemName": "Mojito", "quantity": 1}
+  ],
+  "contributions": [
+    {"festivalGoerId": "festival-goer-123", "drinkTokens": 1, "foodTokens": 0},
+    {"festivalGoerId": "festival-goer-456", "drinkTokens": 1, "foodTokens": 0}
+  ]
+}
+```
+
+The endpoint returns `201 Created` with one order response using the same
+response shape as an individual order.
