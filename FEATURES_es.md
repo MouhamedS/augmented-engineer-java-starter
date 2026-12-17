@@ -2,6 +2,27 @@
 
 ¡Bienvenido al proyecto La Buvette de Bel'Air! Este documento resume las funcionalidades clave del backend diseñado para gestionar de forma eficiente las bebidas y snacks.
 
+## Estado de implementación
+
+La tabla siguiente resume las historias de usuario implementadas en el backend actual.
+El contrato de API detallado está disponible en [docs/api/order-api.md](./docs/api/order-api.md), y
+el estado global de la implementación se describe en [docs/project-status.md](./docs/project-status.md).
+
+| Historia de usuario | Estado |
+|---------------------|--------|
+| Consultar el saldo restante de tokens | Planificada |
+| Realizar un pedido de bebida | Implementada |
+| Realizar un pedido de comida | Implementada |
+| Pedir varios artículos en un solo pedido | Implementada |
+| Realizar un pedido grupal | Implementada |
+| Modificar un pedido | Planificada |
+| Cancelar un pedido | Implementada |
+| Reconocer un pedido | Planificada |
+| Marcar un pedido como listo | Planificada |
+| Revisar una solicitud de modificación de pedido | Planificada |
+| Transferir tokens | Planificada |
+| Recordatorios para beber agua | Planificados |
+
 ## Funcionalidades
 
 ### Como asistente del festival, quiero consultar el saldo restante de mis tokens

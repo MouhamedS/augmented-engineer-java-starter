@@ -2,6 +2,27 @@
 
 Bienvenue dans le projet La Buvette de Bel'Air ! Ce document présente les fonctionnalités clés du backend conçu pour gérer efficacement les boissons et les snacks.
 
+## État d'implémentation
+
+Le tableau ci-dessous résume les histoires utilisateur implémentées dans le backend actuel.
+Le contrat API détaillé est disponible dans [docs/api/order-api.md](./docs/api/order-api.md), et
+l'état global de l'implémentation est décrit dans [docs/project-status.md](./docs/project-status.md).
+
+| Histoire utilisateur | Statut |
+|----------------------|--------|
+| Consulter le solde restant de jetons | Planifiée |
+| Passer une commande de boisson | Implémentée |
+| Passer une commande de nourriture | Implémentée |
+| Commander plusieurs articles dans une seule commande | Implémentée |
+| Passer une commande de groupe | Implémentée |
+| Modifier une commande | Planifiée |
+| Annuler une commande | Implémentée |
+| Acquitter une commande | Planifiée |
+| Marquer une commande comme prête | Planifiée |
+| Examiner une demande de modification de commande | Planifiée |
+| Transférer des jetons | Planifiée |
+| Rappels de boire de l'eau | Planifiés |
+
 ## Fonctionnalités
 
 ### En tant que festivalier·ère, je veux consulter le solde restant de mes jetons

@@ -36,4 +36,11 @@ needed to cover the order cost are deducted.
 ```
 
 The endpoint returns `201 Created` with one order response using the same
-response shape as an individual order.
+response shape as an individual order. See the [Order API](../../api/order-api.md) for the full
+response shape.
+
+The endpoint returns `409 Conflict` without a body when the pooled contributions do not cover the
+order cost, when a contributor's balance cannot cover their allocated share, or when an item is out
+of stock. No order, token deduction, or stock deduction is persisted.
+
+Canceling the created order refunds each contributor the amount actually allocated to the order.
