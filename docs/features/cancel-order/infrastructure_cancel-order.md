@@ -15,4 +15,9 @@ Feature: Persist order cancellation
     Given cancellation of an acknowledged order has been rejected
     When the cancellation operation completes
     Then neither the order nor the token balances are changed
+
+  Scenario: 3 - Refund each contributor of a canceled group order
+    Given a canceled group order has recorded contributions
+    When the cancellation is persisted
+    Then each contributor's token balance is refunded by their recorded contribution
 ```

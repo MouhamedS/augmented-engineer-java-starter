@@ -2,6 +2,27 @@
 
 Welcome to the Bel'Air's Buvette project! This document outlines the key features and functionalities of the backend system designed to manage drinks and snacks efficiently.
 
+## Implementation Status
+
+The table below summarizes which user stories are implemented in the current backend.
+The detailed API contract is available in [docs/api/order-api.md](./docs/api/order-api.md), and the
+overall implementation state is described in [docs/project-status.md](./docs/project-status.md).
+
+| User story | Status |
+|------------|--------|
+| Consult remaining token balance | Planned |
+| Place a drink order | Implemented |
+| Place a food order | Implemented |
+| Place a multi-item order | Implemented |
+| Place a group order | Implemented |
+| Change an order | Planned |
+| Cancel an order | Implemented |
+| Acknowledge an order | Planned |
+| Mark an order as ready | Planned |
+| Review an order change | Planned |
+| Transfer tokens | Planned |
+| Water reminders | Planned |
+
 ## Features
 
 ### As a festival goer, i want to consult the remaining balance of my tokens
