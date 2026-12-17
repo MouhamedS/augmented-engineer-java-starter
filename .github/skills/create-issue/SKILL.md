@@ -1,6 +1,6 @@
 ---
 name: create-issue
-description: Create an issue in the form of a markdown file with title, description, implementation plan, and Gherkin test scenarios from a functional request. Use when needing structured, testable issues.
+description: Create an issue in the form of a markdown file with title, description, implementation plan, and Gherkin test scenarios from a functional request, then create it on GitHub via MCP. Use when needing structured, testable issues.
 ---
 # Instructions
 1. Extract context and success criteria from the request
@@ -12,6 +12,7 @@ description: Create an issue in the form of a markdown file with title, descript
     4. Produce 1..N Gherkin scenarios covering happy path and edge cases.
     5. Create the issue in the `docs/features/{feature_name}/{module_name}_{issue_title}.md` file using the `templates/issue.md` template.
     6. Validate the issue using `scripts/validate_issue_format.py`.
+    7. Publish the issue to GitHub using the `publish-issues` skill. The GitHub MCP server must be available; if it is not, report it and keep the local Markdown file as the source of truth.
 
 # Note
 - This skill is intended to create manageable issue. Typically, it should not span more than one module.
